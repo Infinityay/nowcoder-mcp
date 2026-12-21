@@ -193,6 +193,10 @@ def parse_search_response(response_data: dict) -> SearchResult:
     records = []
     for record in records_raw:
         rc_type = record.get("rc_type", 0)
+        # 搜索结果中会混入职位聚合卡片（rc_type=213），其 data 为列表而非字典；
+        # 这里只解析支持的帖子类型（201=动态，207=讨论帖），其余卡片直接跳过。
+        if rc_type not in (201, 207):
+            continue
         record_data = record.get("data", {})
         user_brief = record_data.get("userBrief", {})
         frequency_data = record_data.get("frequencyData", {})
